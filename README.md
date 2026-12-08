@@ -97,3 +97,16 @@ cd blackbox && npm install && npm test
 - **Chamado fica "Em triagem" para sempre**: o worker não está rodando. Veja o passo 5.
 - **Erro de CORS no navegador**: abra o front em `http://localhost:5173`, e não em `127.0.0.1`.
 - **Os anexos sumiram**: eles ficam em `/tmp/balcao/uploads`, que é apagado quando a máquina reinicia.
+
+## Decisões
+
+> Rascunho: esta seção será fechada junto com a reescrita do README.
+
+### Isolamento das cópias
+
+Cada cópia do repositório (o clone principal ou uma worktree) roda com recursos próprios, para que várias rodem ao mesmo tempo sem dividir porta, banco, anexos nem worker (enunciado, requisito 1).
+
+- **Banco:** um único Postgres 18, compartilhado, num projeto do Docker Compose próprio dele, com uma base de dados por cópia. Assim só um Postgres fica rodando, e os dados de uma cópia nunca aparecem na outra. A primeira subida inicia o Postgres. Derrubar uma cópia encerra os processos dela e só para o Postgres se nenhuma outra cópia estiver usando, então derrubar a última deixa tudo parado.
+- **Portas:** na primeira subida, a cópia procura portas livres para a API e o front e as grava no seu arquivo de configuração local, ignorado pelo Git. As subidas seguintes reusam as mesmas portas. O Postgres compartilhado também ocupa uma porta livre escolhida quando ele inicia, e cada cópia descobre essa porta pelo container em execução. Uma porta já ocupada por outro programa (um Postgres local na 5432, por exemplo) não impede a subida.
+- **Front → API:** a URL da API da cópia é entregue ao front pela configuração do dev server, lida num único módulo de `web/src/config/`. A API aceita como origem do CORS o endereço do front da mesma cópia, também vindo da configuração. Nenhuma resposta da API muda.
+- **Anexos:** numa pasta dentro da própria cópia, ignorada pelo Git. Os anexos sobrevivem a reiniciar a máquina e somem junto com a worktree.
