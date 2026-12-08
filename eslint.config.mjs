@@ -21,6 +21,11 @@ export default defineConfig(
   {
     files: [...arquivosDaApi, ...arquivosDoFront],
     extends: [js.configs.recommended, tseslint.configs.recommended],
+    rules: {
+      // Parâmetro com "_" na frente é o que a assinatura exige, mas não se usa (ex.: o
+      // middleware de erro do Express precisa dos quatro). Variável e import sem uso continuam proibidos.
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
   },
 
   // G5 na API: process.env só em api/src/config/ (a exceção que define a regra).

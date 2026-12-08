@@ -10,7 +10,7 @@ export class HttpError extends Error {
   }
 }
 
-export function asyncHandler(fn: (req: any, res: Response, next: NextFunction) => Promise<any>) {
+export function asyncHandler(fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>) {
   return (req: Request, res: Response, next: NextFunction) => {
     fn(req, res, next).catch(next)
   }
@@ -20,13 +20,15 @@ export function notFoundHandler(_req: Request, res: Response) {
   res.status(404).json({ error: 'not_found', message: 'Rota não encontrada' })
 }
 
-export function errorHandler(err: any, _req: Request, res: Response, _next: NextFunction) {
+// O Express só trata como middleware de erro a função com os quatro parâmetros.
+export function errorHandler(err: Error & { type?: string }, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: err.code, message: err.message })
   }
   if (err.name === 'MulterError') {
     return res.status(422).json({ error: 'validation_error', message: err.message })
   }
+  // Erro do express.json() com corpo inválido.
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'bad_request', message: 'JSON inválido' })
   }

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { HttpError } from '../http/errors'
-import { CurrentUser, Ticket, TICKET_STATUSES, TicketStatus } from '../domain/ticket'
+import { CurrentUser, Ticket, TicketDetails, TICKET_STATUSES, TicketStatus } from '../domain/ticket'
 import { TicketRepository } from '../repositories/ticket-repository'
 import { ReplyRepository } from '../repositories/reply-repository'
 import { notifyAssignee } from './notification-service'
@@ -48,7 +48,8 @@ export class TicketService {
     return this.tickets.create({ ...parsed.data, customerId: user.id })
   }
 
-  async list(user: CurrentUser, query: { status?: string; page?: string }) {
+  // query vem da URL (?status=&page=): cada valor pode ser texto, lista ou objeto.
+  async list(user: CurrentUser, query: { status?: unknown; page?: unknown }) {
     let status: TicketStatus | undefined
     if (query.status) {
       if (!TICKET_STATUSES.includes(query.status as TicketStatus)) {
@@ -56,7 +57,7 @@ export class TicketService {
       }
       status = query.status as TicketStatus
     }
-    const page = Math.max(1, parseInt(query.page || '1', 10) || 1)
+    const page = Math.max(1, parseInt(String(query.page || '1'), 10) || 1)
     const filter = user.role === 'customer' ? { customerId: user.id, status } : { status }
     const { items, total } = await this.tickets.list(filter, page, PAGE_SIZE)
     return { items, page, pageSize: PAGE_SIZE, total }
@@ -70,9 +71,12 @@ export class TicketService {
     return ticket
   }
 
-  async getDetails(user: CurrentUser, id: string) {
+  async getDetails(user: CurrentUser, id: string): Promise<TicketDetails> {
     await this.getById(user, id)
-    return this.tickets.findByIdWithDetails(id)
+    // Chamados não são apagados: se getById o achou, os detalhes existem.
+    const details = await this.tickets.findByIdWithDetails(id)
+    if (!details) throw new HttpError(404, 'not_found', 'Chamado não encontrado')
+    return details
   }
 
   async assign(user: CurrentUser, id: string) {

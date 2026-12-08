@@ -10,6 +10,11 @@ export class ApiError extends Error {
   }
 }
 
+// Mensagem para mostrar na tela: a da API (ApiError) ou a de qualquer outro erro.
+export function mensagemDoErro(err: unknown): string {
+  return err instanceof Error ? err.message : String(err)
+}
+
 export function getToken() {
   return localStorage.getItem('token')
 }

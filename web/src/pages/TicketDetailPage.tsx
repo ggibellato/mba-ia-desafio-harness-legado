@@ -1,7 +1,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getCurrentUser } from '../api/auth'
-import { getToken } from '../api/client'
+import { getToken, mensagemDoErro } from '../api/client'
 import { API_URL } from '../config'
 import {
   addReply,
@@ -53,8 +53,8 @@ export default function TicketDetailPage() {
     try {
       await action()
       load()
-    } catch (err: any) {
-      setActionError(err.message)
+    } catch (err) {
+      setActionError(mensagemDoErro(err))
     }
   }
 
@@ -71,8 +71,8 @@ export default function TicketDetailPage() {
     try {
       const data = await suggestReply(id!)
       setBody(data.suggestion)
-    } catch (err: any) {
-      setActionError(err.message)
+    } catch (err) {
+      setActionError(mensagemDoErro(err))
     }
   }
 

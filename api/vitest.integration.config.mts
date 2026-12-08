@@ -2,7 +2,9 @@ import { defineConfig } from 'vitest/config'
 
 try {
   process.loadEnvFile('.env')
-} catch {}
+} catch {
+  // Sem api/.env: os testes de integração usam só o ambiente atual.
+}
 
 export default defineConfig({
   test: {
