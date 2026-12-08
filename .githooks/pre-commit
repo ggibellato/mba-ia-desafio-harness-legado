@@ -1,0 +1,8 @@
+#!/bin/sh
+# Antes de cada commit, os gates (G1 tipos, G2 lint e as demais regras) sobre a cópia.
+# Ativado pelo "npm run up" (git config core.hooksPath .githooks).
+if ! npm run --silent gates; then
+  echo
+  echo "Commit bloqueado pelos gates: corrija as violações listadas acima (npm run gates)."
+  exit 1
+fi

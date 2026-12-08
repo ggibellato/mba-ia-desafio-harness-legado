@@ -115,7 +115,7 @@ Na raiz de qualquer cópia (o clone ou uma worktree), sem nenhum passo antes. A 
 - `Anexos`: a pasta onde a API grava os anexos;
 - `Logs`: a pasta com o log de cada processo.
 
-Rodar de novo sem derrubar antes é seguro: os processos desta cópia que estiverem no ar são reiniciados, nas mesmas portas, para rodarem o código e a configuração de agora, e a seed não duplica nada. Portas, PIDs, logs e anexos ficam em `.balcao/`, dentro da cópia e fora do Git.
+A subida também ativa o hook de pre-commit (ver "Gates"). Rodar de novo sem derrubar antes é seguro: os processos desta cópia que estiverem no ar são reiniciados, nas mesmas portas, para rodarem o código e a configuração de agora, e a seed não duplica nada. Portas, PIDs, logs e anexos ficam em `.balcao/`, dentro da cópia e fora do Git.
 
 Para derrubar a cópia:
 
@@ -154,6 +154,10 @@ O dependency-cruiser roda com `tsPreCompilationDeps: true`: sem isso, os imports
 As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`, `.dependency-cruiser.cjs`, `knip.json`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um. A única flexibilização é a convenção de parâmetro com `_` na frente (exigido pela assinatura, sem uso, como o quarto parâmetro do middleware de erro do Express); variável e import sem uso continuam proibidos.
 
 Para conferir os gates com o kit do enunciado: `bash kit-gates/verificar.sh . "npm run gates"` (exige `git status` limpo).
+
+### Hook de pre-commit
+
+Antes de cada commit, o hook `.githooks/pre-commit` roda `npm run gates` (tipos, lint e as demais regras) e bloqueia o commit se houver violação. O `npm run up` o ativa (`git config core.hooksPath .githooks`), sem nenhum passo extra. Como essa configuração fica no repositório, ela vale também para as worktrees, e o caminho relativo aponta para o `.githooks/` de cada cópia.
 
 ## Decisões
 

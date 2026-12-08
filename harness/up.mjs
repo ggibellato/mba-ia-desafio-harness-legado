@@ -85,8 +85,17 @@ async function subir(nome, comando, args, { cwd, env, url }) {
   console.log(`  ${nome}: no ar (PID ${pid})`)
 }
 
+// O hook de pre-commit versionado em .githooks/ (roda os gates). O core.hooksPath fica na
+// configuração do repositório, que as worktrees compartilham; o caminho relativo aponta
+// para o .githooks/ de cada cópia.
+function ativarHook() {
+  if (!existsSync(join(raiz, '.git'))) return
+  rodar('git', ['config', 'core.hooksPath', '.githooks'], { silencioso: true })
+}
+
 async function main() {
   prepararPastas()
+  ativarHook()
   const anterior = lerConfig()
   passo('Encerrando os processos desta cópia que já estavam no ar')
   await encerrarProcessos(anterior)
@@ -118,7 +127,8 @@ Balcão no ar (cópia em ${raiz})
   Front:   ${urlFront}
   Banco:   ${urlBanco}
   Anexos:  ${pastas.anexos}
-  Logs:    ${pastas.logs}`)
+  Logs:    ${pastas.logs}
+  Hook:    pre-commit roda os gates (.githooks/pre-commit)`)
 }
 
 main().catch((erro) => {
