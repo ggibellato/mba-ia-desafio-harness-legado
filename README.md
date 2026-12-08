@@ -141,9 +141,16 @@ Roda todas as regras sem parar na primeira que falhar e termina com a lista das 
 | G1 | Zero erro de tipo em `api/` e em `web/` | `tsc --noEmit` com o `tsconfig.json` de cada pacote |
 | G2 | Lint sem erro e sem warning em `api/` e em `web/` | ESLint 10 + typescript-eslint (conjuntos recomendados: variável e import sem uso, `any` explícito e o resto); qualquer mensagem, inclusive warning, vira violação |
 | G3 | Os testes unitários da API (`api/src/**/*.test.ts`) rodam e passam | `vitest run` em `api/`; cada arquivo de teste que falha vira uma linha |
+| G4 | Nada em `api/src/http/` importa `@prisma/client` nem módulo de `api/src/repositories/` | dependency-cruiser (`.dependency-cruiser.cjs`) |
 | G5 | `process.env` só em `api/src/config/`; `import.meta.env` só em `web/src/config/` | ESLint (`no-restricted-syntax` e `no-restricted-imports`): acesso direto, desestruturação, colchete, `process`/`import.meta` guardado numa variável ou passado adiante, `require` e import do módulo `process`; as pastas `config/` são a exceção que define a regra |
+| G6 | Nada em `api/src/services/` importa `express`, `multer` ou módulo de `api/src/http/`, inclusive só de tipo | dependency-cruiser |
+| G7 | O pacote `openai` só é importado em `api/src/integrations/` | dependency-cruiser |
+| G8 | Nada em `web/` importa arquivos de `api/`, inclusive só de tipo | dependency-cruiser |
+| G9 | Nenhum import circular em `api/src/` nem em `web/src/`; cada arquivo do ciclo vira uma linha | dependency-cruiser |
 
-As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um.
+O dependency-cruiser roda com `tsPreCompilationDeps: true`: sem isso, os imports que o TypeScript apaga ao compilar (`import type`, `import { type X }`) ficam invisíveis, e G6 e G8 deixariam passar os imports só de tipo. Ele também vê `require`, `import()` dinâmico e reexport, e reconhece um pacote pelo subcaminho (`@prisma/client/runtime/...`, `openai/resources/...`).
+
+As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`, `.dependency-cruiser.cjs`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um.
 
 Para conferir os gates com o kit do enunciado: `bash kit-gates/verificar.sh . "npm run gates"` (exige `git status` limpo).
 
