@@ -7,6 +7,7 @@
   },
   "scripts": {
     "up": "node harness/up.mjs",
-    "down": "node harness/down.mjs"
+    "down": "node harness/down.mjs",
+    "gates": "node harness/gates.mjs"
   }
 }

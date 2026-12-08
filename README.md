@@ -125,6 +125,24 @@ npm run down
 
 Encerra a API, o worker e o front desta cópia, inclusive os processos filhos, e nada de outra cópia. O Postgres compartilhado só é parado se nenhuma outra cópia estiver conectada a ele, e nunca com o volume: a base desta cópia continua lá para a próxima subida. Rodar com nada no ar não dá erro.
 
+## Gates
+
+> Rascunho: as regras entram aqui à medida que forem ligadas.
+
+```bash
+npm run gates          # todas as regras
+npm run gates G1 G3    # só as regras pedidas
+```
+
+Roda todas as regras sem parar na primeira que falhar e termina com a lista das violações, uma por linha, no formato `ID arquivo` (ex.: `G1 api/src/services/prazo.ts`), com o caminho a partir da raiz do repositório. Sai com código diferente de zero se houver qualquer violação. Antes da lista, aparece a saída de cada ferramenta, para ver o detalhe.
+
+| Regra | O que exige | Ferramenta |
+|---|---|---|
+| G1 | Zero erro de tipo em `api/` e em `web/` | `tsc --noEmit` com o `tsconfig.json` de cada pacote |
+| G3 | Os testes unitários da API (`api/src/**/*.test.ts`) rodam e passam | `vitest run` em `api/`; cada arquivo de teste que falha vira uma linha |
+
+Para conferir os gates com o kit do enunciado: `bash kit-gates/verificar.sh . "npm run gates"` (exige `git status` limpo).
+
 ## Decisões
 
 > Rascunho: esta seção será fechada junto com a reescrita do README.
