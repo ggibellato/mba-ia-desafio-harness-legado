@@ -2,6 +2,7 @@
 // e informa os endereços. Pode ser rodado de novo sem derrubar antes: os processos
 // desta cópia que estiverem no ar são reiniciados, para rodarem o código e a
 // configuração de agora, nas mesmas portas.
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gravarConfig, lerConfig, nomeDaBase, pastas, prepararPastas, raiz } from './copia.mjs'
@@ -20,12 +21,17 @@ import {
 const api = join(raiz, 'api')
 const web = join(raiz, 'web')
 
-// Raiz (ferramentas dos gates), api/ e web/, cada uma com o seu lockfile.
+// Raiz (ferramentas dos gates), api/ e web/, cada uma com o seu lockfile. O npm ci só
+// roda se o lockfile mudou desde a última instalação completa (o hash dele fica gravado
+// dentro do node_modules: apagar a pasta ou interromper o npm ci força reinstalar).
 function instalarDependencias() {
   for (const pasta of [raiz, api, web]) {
-    if (existsSync(join(pasta, 'node_modules'))) continue
+    const hashDoLock = createHash('sha256').update(readFileSync(join(pasta, 'package-lock.json'))).digest('hex')
+    const marca = join(pasta, 'node_modules', '.balcao-lockfile.sha256')
+    if (existsSync(marca) && readFileSync(marca, 'utf8').trim() === hashDoLock) continue
     passo(`Instalando as dependências ${pasta === raiz ? 'da raiz' : `de ${pasta.slice(raiz.length + 1)}/`} (como está no lockfile)`)
     rodar('npm', ['ci'], { cwd: pasta })
+    writeFileSync(marca, `${hashDoLock}\n`)
   }
 }
 
