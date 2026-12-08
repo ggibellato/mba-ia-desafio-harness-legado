@@ -2,9 +2,10 @@
 // primeira que falhar, e termina com a lista das violações, uma por linha:
 // "ID arquivo" (dependência sem uso traz também o nome dela). Sai 1 se houver alguma.
 import { g1 } from './gates/g1-tipos.mjs'
+import { g2, g5 } from './gates/g2-g5-lint.mjs'
 import { g3 } from './gates/g3-testes.mjs'
 
-const regras = [g1, g3]
+const regras = [g1, g2, g3, g5]
 
 const pedidas = process.argv.slice(2).map((id) => id.toUpperCase())
 const desconhecidas = pedidas.filter((id) => !regras.some((r) => r.id === id))

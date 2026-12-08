@@ -1,13 +1,19 @@
 {
   "name": "balcao",
   "private": true,
-  "description": "Comandos do ambiente do Balcão. Sem dependências: os pacotes ficam em api/ e web/.",
+  "description": "Comandos do ambiente do Balcão e ferramentas dos gates. Os pacotes do app ficam em api/ e web/.",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
     "up": "node harness/up.mjs",
     "down": "node harness/down.mjs",
     "gates": "node harness/gates.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0"
   }
 }

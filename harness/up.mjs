@@ -20,10 +20,11 @@ import {
 const api = join(raiz, 'api')
 const web = join(raiz, 'web')
 
+// Raiz (ferramentas dos gates), api/ e web/, cada uma com o seu lockfile.
 function instalarDependencias() {
-  for (const pasta of [api, web]) {
+  for (const pasta of [raiz, api, web]) {
     if (existsSync(join(pasta, 'node_modules'))) continue
-    passo(`Instalando as dependências de ${pasta.slice(raiz.length + 1)}/ (como está no lockfile)`)
+    passo(`Instalando as dependências ${pasta === raiz ? 'da raiz' : `de ${pasta.slice(raiz.length + 1)}/`} (como está no lockfile)`)
     rodar('npm', ['ci'], { cwd: pasta })
   }
 }

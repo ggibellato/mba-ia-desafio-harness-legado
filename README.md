@@ -108,7 +108,7 @@ Pré-requisitos: Linux ou macOS, Docker (com Compose), Git e Node.js LTS (22 ou 
 npm run up
 ```
 
-Na raiz de qualquer cópia (o clone ou uma worktree), sem nenhum passo antes. A subida instala as dependências de `api/` e `web/` como estão nos lockfiles, sobe o Postgres compartilhado e cria a base da cópia, aplica as migrations, carrega a seed e deixa API, worker e front no ar. No fim, informa:
+Na raiz de qualquer cópia (o clone ou uma worktree), sem nenhum passo antes. A subida instala as dependências da raiz (as ferramentas dos gates), de `api/` e de `web/` como estão nos lockfiles, sobe o Postgres compartilhado e cria a base da cópia, aplica as migrations, carrega a seed e deixa API, worker e front no ar. No fim, informa:
 
 - `API` e `Front`: os endereços desta cópia;
 - `Banco`: a URL da base desta cópia;
@@ -139,7 +139,11 @@ Roda todas as regras sem parar na primeira que falhar e termina com a lista das 
 | Regra | O que exige | Ferramenta |
 |---|---|---|
 | G1 | Zero erro de tipo em `api/` e em `web/` | `tsc --noEmit` com o `tsconfig.json` de cada pacote |
+| G2 | Lint sem erro e sem warning em `api/` e em `web/` | ESLint 10 + typescript-eslint (conjuntos recomendados: variável e import sem uso, `any` explícito e o resto); qualquer mensagem, inclusive warning, vira violação |
 | G3 | Os testes unitários da API (`api/src/**/*.test.ts`) rodam e passam | `vitest run` em `api/`; cada arquivo de teste que falha vira uma linha |
+| G5 | `process.env` só em `api/src/config/`; `import.meta.env` só em `web/src/config/` | ESLint (`no-restricted-syntax` e `no-restricted-imports`): acesso direto, desestruturação, colchete, `process`/`import.meta` guardado numa variável ou passado adiante, `require` e import do módulo `process`; as pastas `config/` são a exceção que define a regra |
+
+As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um.
 
 Para conferir os gates com o kit do enunciado: `bash kit-gates/verificar.sh . "npm run gates"` (exige `git status` limpo).
 
