@@ -1,11 +1,11 @@
 import { Router } from 'express'
-import { prisma } from '../../repositories/prisma'
+import { healthService } from '../../services/instancias'
 
 const router = Router()
 
 router.get('/', async (_req, res) => {
   try {
-    await prisma.$queryRaw`SELECT 1`
+    await healthService.verificarBanco()
     res.json({ status: 'ok', db: 'ok' })
   } catch (err) {
     console.log('health: banco fora', err)

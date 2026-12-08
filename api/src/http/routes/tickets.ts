@@ -1,19 +1,11 @@
 import { Router } from 'express'
 import multer from 'multer'
-import { asyncHandler, HttpError } from '../errors'
+import { asyncHandler } from '../errors'
 import { currentUser, requireAuth } from '../middlewares/auth'
-import { TicketService } from '../../services/ticket-service'
-import { ticketRepository } from '../../repositories/ticket-repository'
-import { replyRepository } from '../../repositories/reply-repository'
-import { attachmentRepository } from '../../repositories/attachment-repository'
-import { AttachmentService } from '../../services/attachment-service'
-import { userRepository } from '../../repositories/user-repository'
-import { suggestReply } from '../../integrations/ai-client'
+import { attachmentService, suggestionService, ticketService } from '../../services/instancias'
 import { Reply, Ticket } from '../../domain/ticket'
 
 const router = Router()
-const ticketService = new TicketService(ticketRepository, replyRepository)
-const attachmentService = new AttachmentService(attachmentRepository, ticketService)
 const upload = multer({ storage: multer.memoryStorage() })
 
 export function toTicketJson(t: Ticket) {
@@ -109,14 +101,7 @@ router.post(
 router.post(
   '/:id/suggest-reply',
   asyncHandler(async (req, res) => {
-    const user = currentUser(req)
-    if (user.role === 'customer') {
-      throw new HttpError(403, 'forbidden', 'Só atendentes e admins podem pedir sugestão')
-    }
-    const ticket = await ticketService.getById(user, req.params.id)
-    const customer = await userRepository.findById(ticket.customerId)
-    const customerName = customer ? customer.name : 'cliente'
-    const suggestion = await suggestReply({ customerName, title: ticket.title, description: ticket.description })
+    const suggestion = await suggestionService.sugerir(currentUser(req), req.params.id)
     res.json({ suggestion })
   }),
 )

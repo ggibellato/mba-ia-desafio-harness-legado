@@ -1,4 +1,15 @@
 import { NextFunction, Request, Response } from 'express'
+import { DomainError, DomainErrorCode } from '../domain/errors'
+
+// Status HTTP de cada erro de regra de negócio.
+export const STATUS_DO_ERRO: Record<DomainErrorCode, number> = {
+  not_found: 404,
+  forbidden: 403,
+  validation_error: 422,
+  invalid_transition: 409,
+  file_too_large: 413,
+  unsupported_type: 415,
+}
 
 export class HttpError extends Error {
   constructor(
@@ -24,6 +35,9 @@ export function notFoundHandler(_req: Request, res: Response) {
 export function errorHandler(err: Error & { type?: string }, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: err.code, message: err.message })
+  }
+  if (err instanceof DomainError) {
+    return res.status(STATUS_DO_ERRO[err.code]).json({ error: err.code, message: err.message })
   }
   if (err.name === 'MulterError') {
     return res.status(422).json({ error: 'validation_error', message: err.message })
