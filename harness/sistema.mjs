@@ -51,8 +51,32 @@ export async function escolherPorta(preferida, evitar = []) {
 const arquivoPid = (nome) => join(pastas.pids, `${nome}.pid`)
 export const arquivoLog = (nome) => join(pastas.logs, `${nome}.log`)
 
+// Quando o processo começou. Junto com o PID, identifica o processo: depois de reiniciar
+// a máquina, o mesmo PID pode ser de outro programa. No Linux, o starttime de
+// /proc/<pid>/stat (ticks desde o boot): o `ps -o lstart` de lá é recalculado pelo relógio
+// de parede e muda quando ele é ajustado (no WSL, a cada sincronização com o Windows).
+// No macOS, sem /proc, o lstart é gravado no próprio processo.
+function inicioDe(pid) {
+  if (existsSync('/proc/self/stat')) {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8')
+      // Depois do ")" que fecha o nome do comando, o starttime é o 20º campo.
+      return stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19]
+    } catch {
+      return null // o processo já terminou
+    }
+  }
+  const r = spawnSync('ps', ['-o', 'lstart=', '-p', String(pid)], { encoding: 'utf8' })
+  return r.status === 0 ? r.stdout.trim() : null
+}
+
+// O PID gravado, só se ainda for o processo que a subida iniciou (mesmo PID e mesmo
+// início); senão, null, e nada é encerrado.
 export function pidGravado(nome) {
-  return existsSync(arquivoPid(nome)) ? Number(readFileSync(arquivoPid(nome), 'utf8').trim()) || null : null
+  if (!existsSync(arquivoPid(nome))) return null
+  const [pid, inicio] = readFileSync(arquivoPid(nome), 'utf8').split('\n').map((l) => l.trim())
+  const numero = Number(pid) || null
+  return numero && inicio && inicioDe(numero) === inicio ? numero : null
 }
 
 export function vivo(pid) {
@@ -72,7 +96,7 @@ export function iniciar(nome, comando, args, { cwd, env }) {
   writeFileSync(log, `\n===== ${new Date().toISOString()} ${comando} ${args.join(' ')} =====\n`)
   const filho = spawn(comando, args, { cwd, env, detached: true, stdio: ['ignore', log, log] })
   filho.unref()
-  writeFileSync(arquivoPid(nome), `${filho.pid}\n`)
+  writeFileSync(arquivoPid(nome), `${filho.pid}\n${inicioDe(filho.pid)}\n`)
   return filho.pid
 }
 
