@@ -42,8 +42,15 @@ export default defineConfig(
         { selector: "MemberExpression[object.property.name='process'][property.name='env']", message: lerAmbiente('api/src/config/', 'process.env') },
         // const { env } = process
         { selector: "VariableDeclarator[init.name='process'] > ObjectPattern > Property[key.name='env']", message: lerAmbiente('api/src/config/', 'process.env') },
-        // process solto (guardado numa variável, passado adiante: const p = process; Reflect.get(process, 'env'))
-        { selector: ":not(MemberExpression) > Identifier[name='process']", message: lerAmbiente('api/src/config/', 'process fora de um acesso direto') },
+        // process solto (guardado numa variável, passado adiante: const p = process; Reflect.get(process, 'env')).
+        // Não conta como uso o nome "process" de chave de objeto, de tipo ou de classe ({ process: 'x' }).
+        {
+          selector:
+            "Identifier[name='process']:not(MemberExpression > .object, MemberExpression[computed=false] > .property, " +
+            'Property[computed=false][shorthand=false] > .key, TSPropertySignature[computed=false] > .key, ' +
+            'PropertyDefinition[computed=false] > .key)',
+          message: lerAmbiente('api/src/config/', 'process fora de um acesso direto'),
+        },
         // require('process') / require('node:process')
         { selector: "CallExpression[callee.name='require'][arguments.0.value=/^(node:)?process$/]", message: lerAmbiente('api/src/config/', 'require do módulo process') },
       ],
