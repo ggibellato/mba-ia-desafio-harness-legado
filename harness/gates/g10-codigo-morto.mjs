@@ -11,8 +11,9 @@ export const g10 = {
   id: 'G10',
   titulo: 'Nenhum arquivo, export (inclusive de tipo) ou dependência sem uso em api/ e web/ (knip)',
   verificar() {
-    // O relatório legível vai para o log; o JSON, para a lista.
-    executar('npx', ['knip', '--no-progress'])
+    // O relatório legível vai para o log; o JSON, para a lista. Sem as dicas de configuração
+    // do knip (ex.: entrada "redundante"), que não são violação e confundiam a leitura.
+    executar('npx', ['knip', '--no-progress', '--no-config-hints'])
     const { codigo, saida } = executar('npx', ['knip', '--no-progress', '--reporter', 'json'], { silencioso: true })
     let issues
     try {
