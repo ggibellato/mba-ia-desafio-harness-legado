@@ -1,14 +1,24 @@
+# Um único Postgres para todas as cópias do repositório (clone e worktrees), cada uma
+# com a sua base. O nome do projeto é fixo para que todas as cópias encontrem o mesmo
+# container, e a porta do host é escolhida pelo Docker (as cópias a leem do container).
+name: balcao-postgres
+
 services:
   db:
-    image: postgres:16
+    image: postgres:18
     environment:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: balcao
     ports:
-      - "5432:5432"
+      - "127.0.0.1::5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U balcao -d balcao"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
 
 volumes:
   pgdata:

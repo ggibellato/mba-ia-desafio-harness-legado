@@ -98,6 +98,25 @@ cd blackbox && npm install && npm test
 - **Erro de CORS no navegador**: abra o front em `http://localhost:5173`, e não em `127.0.0.1`.
 - **Os anexos sumiram**: eles ficam em `/tmp/balcao/uploads`, que é apagado quando a máquina reinicia.
 
+## Como rodar (subida em um comando)
+
+> Rascunho: esta seção substitui "Pré-requisitos" e "Como subir" na reescrita do README.
+
+Pré-requisitos: Linux ou macOS, Docker (com Compose), Git e Node.js LTS (22 ou mais novo).
+
+```bash
+npm run up
+```
+
+Na raiz de qualquer cópia (o clone ou uma worktree), sem nenhum passo antes. A subida instala as dependências de `api/` e `web/` como estão nos lockfiles, sobe o Postgres compartilhado e cria a base da cópia, aplica as migrations, carrega a seed e deixa API, worker e front no ar. No fim, informa:
+
+- `API` e `Front`: os endereços desta cópia;
+- `Banco`: a URL da base desta cópia;
+- `Anexos`: a pasta onde a API grava os anexos;
+- `Logs`: a pasta com o log de cada processo.
+
+Rodar de novo sem derrubar antes é seguro: os processos desta cópia que estiverem no ar são reiniciados, nas mesmas portas, para rodarem o código e a configuração de agora, e a seed não duplica nada. Portas, PIDs, logs e anexos ficam em `.balcao/`, dentro da cópia e fora do Git.
+
 ## Decisões
 
 > Rascunho: esta seção será fechada junto com a reescrita do README.

@@ -1,0 +1,11 @@
+{
+  "name": "balcao",
+  "private": true,
+  "description": "Comandos do ambiente do Balcão. Sem dependências: os pacotes ficam em api/ e web/.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node harness/up.mjs"
+  }
+}
