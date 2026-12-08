@@ -5,7 +5,17 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gravarConfig, lerConfig, nomeDaBase, pastas, prepararPastas, raiz } from './copia.mjs'
-import { continuaVivo, encerrar, escolherPorta, esperarResponder, Falha, iniciar, passo, rodar } from './sistema.mjs'
+import {
+  compose,
+  continuaVivo,
+  encerrarProcessos,
+  escolherPorta,
+  esperarResponder,
+  Falha,
+  iniciar,
+  passo,
+  rodar,
+} from './sistema.mjs'
 
 const api = join(raiz, 'api')
 const web = join(raiz, 'web')
@@ -18,14 +28,6 @@ function instalarDependencias() {
   }
 }
 
-// Os processos desta cópia que ainda estiverem no ar, de uma subida anterior.
-async function encerrarAnteriores(config) {
-  passo('Encerrando os processos desta cópia que já estavam no ar')
-  await encerrar('front', config.portaFront)
-  await encerrar('worker')
-  await encerrar('api', config.portaApi)
-}
-
 // Portas: as gravadas na primeira subida (na primeira, 4000 e 5173 se estiverem
 // livres). Se uma delas estiver ocupada por outro programa, outra é escolhida e gravada.
 async function configurarCopia(config) {
@@ -35,8 +37,6 @@ async function configurarCopia(config) {
   gravarConfig(novo)
   return novo
 }
-
-const compose = (...args) => rodar('docker', ['compose', ...args], { silencioso: true })
 
 function subirPostgres(base) {
   passo('Subindo o Postgres compartilhado e esperando ficar pronto')
@@ -87,7 +87,8 @@ async function subir(nome, comando, args, { cwd, env, url }) {
 async function main() {
   prepararPastas()
   const anterior = lerConfig()
-  await encerrarAnteriores(anterior)
+  passo('Encerrando os processos desta cópia que já estavam no ar')
+  await encerrarProcessos(anterior)
   instalarDependencias()
   const { portaApi, portaFront, base } = await configurarCopia(anterior)
   const urlBanco = subirPostgres(base)

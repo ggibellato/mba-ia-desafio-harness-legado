@@ -6,6 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "up": "node harness/up.mjs"
+    "up": "node harness/up.mjs",
+    "down": "node harness/down.mjs"
   }
 }

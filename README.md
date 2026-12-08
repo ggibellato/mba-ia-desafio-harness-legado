@@ -117,6 +117,14 @@ Na raiz de qualquer cópia (o clone ou uma worktree), sem nenhum passo antes. A 
 
 Rodar de novo sem derrubar antes é seguro: os processos desta cópia que estiverem no ar são reiniciados, nas mesmas portas, para rodarem o código e a configuração de agora, e a seed não duplica nada. Portas, PIDs, logs e anexos ficam em `.balcao/`, dentro da cópia e fora do Git.
 
+Para derrubar a cópia:
+
+```bash
+npm run down
+```
+
+Encerra a API, o worker e o front desta cópia, inclusive os processos filhos, e nada de outra cópia. O Postgres compartilhado só é parado se nenhuma outra cópia estiver conectada a ele, e nunca com o volume: a base desta cópia continua lá para a próxima subida. Rodar com nada no ar não dá erro.
+
 ## Decisões
 
 > Rascunho: esta seção será fechada junto com a reescrita do README.

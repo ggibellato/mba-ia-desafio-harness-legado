@@ -150,3 +150,13 @@ export async function encerrar(nome, porta) {
     while (Date.now() < fim && !(await portaLivre(porta))) await esperar(200)
   }
 }
+
+// Os processos desta cópia (API, worker e front), de uma subida anterior.
+export async function encerrarProcessos(config) {
+  await encerrar('front', config.portaFront)
+  await encerrar('worker')
+  await encerrar('api', config.portaApi)
+}
+
+// docker compose do Postgres compartilhado (o projeto tem nome fixo no docker-compose.yml).
+export const compose = (...args) => rodar('docker', ['compose', ...args], { silencioso: true })
