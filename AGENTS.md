@@ -45,4 +45,5 @@
 
 - `README.md`: como rodar, os gates (com as regras próprias e os exemplos de violação) e as decisões.
 - `harness/`: os scripts de subir, derrubar e rodar os gates.
+- `docs/incidentes.md`: erros de agente já cometidos aqui e o que mudou no harness por causa de cada um.
 - `api/prisma/schema.prisma` e `api/prisma/seed.ts`: o modelo e a seed (idempotente).

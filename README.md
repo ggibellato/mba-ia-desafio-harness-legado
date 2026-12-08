@@ -181,6 +181,10 @@ O mesmo vale para `R2-api-importa-worker.patch` (linha `R2 api/src/http/routes/e
 
 Antes de cada commit, o hook `.githooks/pre-commit` roda `npm run gates` (tipos, lint e as demais regras) e bloqueia o commit se houver violação. O `npm run up` o ativa (`git config core.hooksPath .githooks`), sem nenhum passo extra. Como essa configuração fica no repositório, ela vale também para as worktrees, e o caminho relativo aponta para o `.githooks/` de cada cópia.
 
+## Incidentes
+
+Os erros de agente encontrados neste trabalho e a mudança no harness que impede cada um estão em [docs/incidentes.md](docs/incidentes.md).
+
 ## Decisões
 
 > Rascunho: esta seção será fechada junto com a reescrita do README.
