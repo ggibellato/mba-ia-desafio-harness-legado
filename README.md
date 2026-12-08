@@ -44,6 +44,8 @@ npm run down
 
 Encerra a API, o worker e o front desta cópia, inclusive os processos filhos, e nada de outra cópia. O Postgres compartilhado só é parado se nenhuma outra cópia estiver conectada a ele, e nunca com o volume: a base desta cópia continua lá para a próxima subida. Rodar com nada no ar não dá erro.
 
+Derrubar uma cópia enquanto outra está subindo pode parar o Postgres no meio dessa subida, se ela estiver entre dois passos sem conexão aberta. A subida da outra cópia então falha mostrando o erro; rodar `npm run up` nela de novo resolve.
+
 ### Rodar os gates
 
 ```bash
@@ -144,6 +146,8 @@ O mesmo vale para `R2-api-importa-worker.patch` (linha `R2 api/src/http/routes/e
 ### Hook de pre-commit
 
 Antes de cada commit, o hook `.githooks/pre-commit` roda `npm run gates` (tipos, lint e as demais regras) e bloqueia o commit se houver violação. O `npm run up` o ativa (`git config core.hooksPath .githooks`), sem nenhum passo extra. Como essa configuração fica no repositório, ela vale também para as worktrees, e o caminho relativo aponta para o `.githooks/` de cada cópia.
+
+O hook confere os arquivos como estão no disco, não só o que foi para o stage. Para ele valer sobre o commit, faça `git add` do arquivo inteiro: com stage parcial (`git add -p`, ou uma correção feita depois do `git add`), o que é verificado pode não ser o que é gravado.
 
 ## Decisões
 
