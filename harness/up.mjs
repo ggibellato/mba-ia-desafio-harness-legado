@@ -107,6 +107,8 @@ async function main() {
 
   const valoresApi = {
     DATABASE_URL: urlBanco,
+    // Base dos testes de integração desta cópia, no mesmo Postgres (criada sob demanda; ver README).
+    DATABASE_URL_TEST: `${urlBanco}_test`,
     PORT: String(portaApi),
     CORS_ORIGIN: urlFront,
     UPLOAD_DIR: pastas.anexos,
