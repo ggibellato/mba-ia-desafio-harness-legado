@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AuthService, EmailTakenError, InvalidCredentialsError } from './auth-service'
 import type { User } from '@prisma/client'
-import { NewUser, UserRepository } from '../repositories/user-repository'
+import type { NewUser, UserRepository } from '../repositories/user-repository'
 
 class FakeUserRepository implements UserRepository {
   users: User[] = []

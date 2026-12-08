@@ -4,10 +4,10 @@
 import { g1 } from './gates/g1-tipos.mjs'
 import { g2, g5 } from './gates/g2-g5-lint.mjs'
 import { g3 } from './gates/g3-testes.mjs'
-import { g4, g6, g7, g8, g9 } from './gates/g4-g9-dependencias.mjs'
+import { g4, g6, g7, g8, g9, r1, r2 } from './gates/g4-g9-dependencias.mjs'
 import { g10 } from './gates/g10-codigo-morto.mjs'
 
-const regras = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10]
+const regras = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, r1, r2]
 
 const pedidas = process.argv.slice(2).map((id) => id.toUpperCase())
 const desconhecidas = pedidas.filter((id) => !regras.some((r) => r.id === id))
@@ -32,7 +32,8 @@ for (const regra of escolhidas) {
   console.log(`----- ${regra.id}: ${violacoes.length === 0 ? 'ok' : `${violacoes.length} violação(ões)`}`)
 }
 
-const ordem = (linha) => Number(linha.match(/^G(\d+)/)?.[1] ?? 99)
+// G1 a G10 primeiro, depois as regras próprias (R1, R2…).
+const ordem = (linha) => Number(linha.match(/^G(\d+)/)?.[1] ?? 100 + Number(linha.match(/^R(\d+)/)?.[1] ?? 0))
 const lista = [...linhas].sort((a, b) => ordem(a) - ordem(b) || a.localeCompare(b))
 if (lista.length === 0) {
   console.log(`\nGates ok (${escolhidas.map((r) => r.id).join(', ')}): nenhuma violação.`)

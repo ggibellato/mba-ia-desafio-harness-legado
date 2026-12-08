@@ -3,8 +3,8 @@ import { TicketService } from './ticket-service'
 import { formatTicketRef } from './notification-service'
 import { DomainError } from '../domain/errors'
 import { CurrentUser, Reply, Ticket } from '../domain/ticket'
-import { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
-import { ReplyRepository } from '../repositories/reply-repository'
+import type { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
+import type { ReplyRepository } from '../repositories/reply-repository'
 
 class FakeTicketRepository implements TicketRepository {
   items: Ticket[] = []

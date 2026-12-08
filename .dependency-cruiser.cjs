@@ -1,5 +1,5 @@
-// dependency-cruiser dos gates G4, G6, G7, G8 e G9. O nome de cada regra começa com o
-// ID: é assim que o orquestrador monta a lista final.
+// dependency-cruiser dos gates G4, G6, G7, G8, G9 e das regras próprias R1 e R2. O nome
+// de cada regra começa com o ID: é assim que o orquestrador monta a lista final.
 
 // Um pacote do npm, resolvido (dentro de node_modules, inclusive @types) ou não.
 const pacote = (...nomes) => {
@@ -44,6 +44,33 @@ module.exports = {
       severity: 'error',
       from: { path: '^(api|web)/src/' },
       to: { circular: true },
+    },
+    // Regras próprias (motivação e exemplo de violação no README, seção "Gates").
+    {
+      name: 'R1-teste-unitario-sem-banco',
+      comment:
+        'Teste unitário não carrega o banco: nada de repositório, config/env, services/instancias nem ' +
+        '@prisma/client em tempo de execução (import type pode).',
+      severity: 'error',
+      from: { path: '^api/src/.+[.]test[.]ts$' },
+      to: {
+        path: `^api/src/(repositories/|config/env[.]ts$|services/instancias[.]ts$)|${pacote('@prisma/client', '.prisma')}`,
+        dependencyTypesNot: ['type-only'],
+      },
+    },
+    {
+      name: 'R2-worker-processo-separado',
+      comment: 'Só o próprio worker fica em api/src/jobs/: nada de fora o importa, e ele não importa api/src/http/.',
+      severity: 'error',
+      from: { pathNot: '^api/src/jobs/' },
+      to: { path: '^api/src/jobs/' },
+    },
+    {
+      name: 'R2-worker-sem-http',
+      comment: 'O worker não importa a camada http (a API e o worker são processos separados).',
+      severity: 'error',
+      from: { path: '^api/src/jobs/' },
+      to: { path: '^api/src/http/' },
     },
   ],
   options: {

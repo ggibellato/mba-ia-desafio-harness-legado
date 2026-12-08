@@ -1,0 +1,10 @@
+diff --git a/api/src/http/routes/exemplo-r2.ts b/api/src/http/routes/exemplo-r2.ts
+new file mode 100644
+index 0000000..1d1fff6
+--- /dev/null
++++ b/api/src/http/routes/exemplo-r2.ts
+@@ -0,0 +1,4 @@
++// Viola R2: importar o worker na API inicia o loop de triagem dentro do processo da API.
++import '../../jobs/triage-worker'
++
++export const triagemNaApi = true

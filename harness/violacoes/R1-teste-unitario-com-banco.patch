@@ -1,0 +1,14 @@
+diff --git a/api/src/services/exemplo-r1.test.ts b/api/src/services/exemplo-r1.test.ts
+new file mode 100644
+index 0000000..98b19b0
+--- /dev/null
++++ b/api/src/services/exemplo-r1.test.ts
+@@ -0,0 +1,8 @@
++import { expect, it } from 'vitest'
++import { ticketRepository } from '../repositories/ticket-repository'
++
++// Viola R1: o teste unitário usa o repositório de verdade, que carrega o banco.
++it('lista os chamados', async () => {
++  const { total } = await ticketRepository.list({}, 1, 20)
++  expect(total).toBeGreaterThanOrEqual(0)
++})

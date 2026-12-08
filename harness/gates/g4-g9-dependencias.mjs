@@ -1,4 +1,4 @@
-// G4, G6, G7, G8 e G9 (camadas, imports só de tipo e ciclos), numa única rodada do
+// G4, G6, G7, G8, G9, R1 e R2 (camadas, imports só de tipo, ciclos e regras próprias), numa única rodada do
 // dependency-cruiser (.dependency-cruiser.cjs na raiz). O nome de cada regra começa
 // com o ID; num ciclo, cada arquivo envolvido vira uma linha.
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -61,3 +61,5 @@ export const g6 = regra('G6', 'api/src/services/ sem express, multer nem api/src
 export const g7 = regra('G7', 'openai só em api/src/integrations/ (dependency-cruiser)')
 export const g8 = regra('G8', 'web/ sem imports de api/, inclusive só de tipo (dependency-cruiser)')
 export const g9 = regra('G9', 'Nenhum import circular em api/src/ nem em web/src/ (dependency-cruiser)')
+export const r1 = regra('R1', 'Teste unitário não carrega o banco (dependency-cruiser)')
+export const r2 = regra('R2', 'O worker continua um processo separado da API (dependency-cruiser)')

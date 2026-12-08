@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AttachmentService, UploadedFile } from './attachment-service'
 import { CurrentUser, Ticket } from '../domain/ticket'
 import { DomainError } from '../domain/errors'
-import { AttachmentRepository, NewAttachment } from '../repositories/attachment-repository'
+import type { AttachmentRepository, NewAttachment } from '../repositories/attachment-repository'
 
 const ticket: Ticket = {
   id: 't1',

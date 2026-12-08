@@ -148,12 +148,34 @@ Roda todas as regras sem parar na primeira que falhar e termina com a lista das 
 | G8 | Nada em `web/` importa arquivos de `api/`, inclusive só de tipo | dependency-cruiser |
 | G9 | Nenhum import circular em `api/src/` nem em `web/src/`; cada arquivo do ciclo vira uma linha | dependency-cruiser |
 | G10 | Nenhum arquivo sem uso, export sem uso (inclusive de tipo) ou dependência declarada sem uso em `api/` e em `web/` | knip (`knip.json`: `api/` e `web/` como áreas, com as entradas declaradas — API, worker, seed, testes e `web/src/main.tsx`); a linha de dependência traz o `package.json` e o nome (`G10 api/package.json lodash`) |
+| R1 | Teste unitário não carrega o banco: nenhum `api/src/**/*.test.ts` importa, em tempo de execução, repositório, `api/src/config/env.ts`, `api/src/services/instancias.ts` nem `@prisma/client` (`import type` pode) | dependency-cruiser (regra própria) |
+| R2 | O worker continua um processo separado: nada fora de `api/src/jobs/` importa o worker, e o worker não importa `api/src/http/` | dependency-cruiser (regra própria) |
 
 O dependency-cruiser roda com `tsPreCompilationDeps: true`: sem isso, os imports que o TypeScript apaga ao compilar (`import type`, `import { type X }`) ficam invisíveis, e G6 e G8 deixariam passar os imports só de tipo. Ele também vê `require`, `import()` dinâmico e reexport, e reconhece um pacote pelo subcaminho (`@prisma/client/runtime/...`, `openai/resources/...`).
 
 As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`, `.dependency-cruiser.cjs`, `knip.json`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um. A única flexibilização é a convenção de parâmetro com `_` na frente (exigido pela assinatura, sem uso, como o quarto parâmetro do middleware de erro do Express); variável e import sem uso continuam proibidos.
 
 Para conferir os gates com o kit do enunciado: `bash kit-gates/verificar.sh . "npm run gates"` (exige `git status` limpo).
+
+### Regras próprias
+
+**R1 — teste unitário não carrega o banco.**
+Motivação: os testes unitários da API rodam sem banco e sem `.env` (é assim que a G3 roda em qualquer máquina). Importar um repositório carrega o cliente do Prisma e o `config/env.ts`, que exige `DATABASE_URL`: numa máquina sem a variável o teste quebra por um motivo que não tem nada a ver com ele, e numa máquina com a variável ele fala com um banco de verdade sem ninguém perceber. Foi por isso que a configuração por cópia ficou separada do `env.ts` e que a montagem dos serviços com os repositórios do Prisma ficou em `services/instancias.ts`, fora das classes. Os testes usam dublês das interfaces dos repositórios, importadas com `import type`.
+Exemplo de violação: `harness/violacoes/R1-teste-unitario-com-banco.patch` (um teste que usa o `ticketRepository` de verdade).
+
+**R2 — o worker continua um processo separado.**
+Motivação: o enunciado fixa o worker como processo separado da API. O arquivo do worker inicia o loop de triagem ao ser carregado, então qualquer import dele na API (ou em algo que a API carrega) poria a triagem para rodar dentro do processo da API, duplicando o trabalho do worker de verdade. E o worker não depende da camada http, que é da API.
+Exemplo de violação: `harness/violacoes/R2-api-importa-worker.patch` (uma rota que importa o worker).
+
+Para aplicar um exemplo, conferir que os gates falham e desfazer:
+
+```bash
+git apply harness/violacoes/R1-teste-unitario-com-banco.patch
+npm run gates            # falha, com a linha "R1 api/src/services/exemplo-r1.test.ts"
+git apply -R harness/violacoes/R1-teste-unitario-com-banco.patch
+```
+
+O mesmo vale para `R2-api-importa-worker.patch` (linha `R2 api/src/http/routes/exemplo-r2.ts`). Os exemplos ficam em `harness/violacoes/`, fora de `api/src` e `web/src`, e só viram código enquanto estão aplicados.
 
 ### Hook de pre-commit
 
