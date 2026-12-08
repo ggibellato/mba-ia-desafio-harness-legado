@@ -33,3 +33,11 @@ Erros reais dos agentes usados neste trabalho e a mudança no harness que impede
 **Mudança no harness:** `.dependency-cruiser.cjs` usa só `doNotFollow` para `node_modules` (não entra, mas mantém a dependência), com um comentário explicando por que nunca pôr `node_modules` no `exclude`. Erro pego antes do commit, que já entrou com a correção.
 
 **Commit:** `84c8f07`
+
+## 5. A correção que identificava o processo pelo `ps` deixou a cópia inteira órfã no WSL
+
+**O que aconteceu:** a derrubada confiava só no PID gravado, e uma revisão apontou o risco: depois de reiniciar a máquina, o mesmo PID pode ser de outro programa, que seria encerrado. Para conferir que o processo ainda era o da subida, o agente passou a gravar o início dele como o `ps -o lstart` informa. No Linux, esse valor é recalculado pelo relógio de parede, e no WSL o relógio é ajustado a cada sincronização com o Windows: a API iniciada às 17:57:57 passou a constar como 17:57:59. Na subida seguinte, o início não bateu, **nada foi encerrado**, API, worker e Vite ficaram órfãos e a nova API subiu noutra porta. Foi percebido porque a derrubada acusou conexões "de outras cópias" com nenhuma outra no ar.
+
+**Mudança no harness:** `harness/sistema.mjs` identifica o processo pelo `starttime` de `/proc/<pid>/stat` (ticks desde o boot, que não dependem do relógio) no Linux e só usa o `lstart` do `ps` no macOS, onde ele é gravado no próprio processo. Subida e derrubada só encerram a árvore quando PID e início batem. Erro pego no teste da correção, antes do commit, que já entrou com a forma certa.
+
+**Commit:** `72adbac`
