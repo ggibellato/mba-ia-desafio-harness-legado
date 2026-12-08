@@ -14,12 +14,12 @@ export const g10 = {
     // O relatório legível vai para o log; o JSON, para a lista. Sem as dicas de configuração
     // do knip (ex.: entrada "redundante"), que não são violação e confundiam a leitura.
     executar('npx', ['knip', '--no-progress', '--no-config-hints'])
-    const { codigo, saida } = executar('npx', ['knip', '--no-progress', '--reporter', 'json'], { silencioso: true })
+    const { codigo, saida, stdout } = executar('npx', ['knip', '--no-progress', '--reporter', 'json'], { silencioso: true })
     let issues
     try {
-      issues = JSON.parse(saida.slice(saida.indexOf('{'))).issues
+      issues = JSON.parse(stdout.slice(stdout.indexOf('{'))).issues
     } catch {
-      console.log(`knip terminou com código ${codigo} sem relatório.`)
+      console.log(`knip terminou com código ${codigo} sem relatório.\n${saida.trim()}`)
       return [{ arquivo: 'knip.json' }]
     }
     const violacoes = []
