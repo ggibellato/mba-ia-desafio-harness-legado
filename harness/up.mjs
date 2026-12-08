@@ -93,9 +93,19 @@ async function subir(nome, comando, args, { cwd, env, url }) {
 
 // O hook de pre-commit versionado em .githooks/ (roda os gates). O core.hooksPath fica na
 // configuração do repositório, que as worktrees compartilham; o caminho relativo aponta
-// para o .githooks/ de cada cópia.
+// para o .githooks/ de cada cópia. Se já havia outra pasta de hooks (local ou global), ela
+// deixa de valer neste repositório: o aviso torna a troca visível.
 function ativarHook() {
   if (!existsSync(join(raiz, '.git'))) return
+  let anterior = ''
+  try {
+    anterior = rodar('git', ['config', '--get', 'core.hooksPath'], { silencioso: true })
+  } catch {
+    // sem core.hooksPath configurado (o git sai com código 1)
+  }
+  if (anterior && anterior !== '.githooks') {
+    console.log(`\n⚠ core.hooksPath era ${anterior}; agora é .githooks (os hooks de ${anterior} não rodam mais neste repositório).`)
+  }
   rodar('git', ['config', 'core.hooksPath', '.githooks'], { silencioso: true })
 }
 
