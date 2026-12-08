@@ -147,10 +147,11 @@ Roda todas as regras sem parar na primeira que falhar e termina com a lista das 
 | G7 | O pacote `openai` só é importado em `api/src/integrations/` | dependency-cruiser |
 | G8 | Nada em `web/` importa arquivos de `api/`, inclusive só de tipo | dependency-cruiser |
 | G9 | Nenhum import circular em `api/src/` nem em `web/src/`; cada arquivo do ciclo vira uma linha | dependency-cruiser |
+| G10 | Nenhum arquivo sem uso, export sem uso (inclusive de tipo) ou dependência declarada sem uso em `api/` e em `web/` | knip (`knip.json`: `api/` e `web/` como áreas, com as entradas declaradas — API, worker, seed, testes e `web/src/main.tsx`); a linha de dependência traz o `package.json` e o nome (`G10 api/package.json lodash`) |
 
 O dependency-cruiser roda com `tsPreCompilationDeps: true`: sem isso, os imports que o TypeScript apaga ao compilar (`import type`, `import { type X }`) ficam invisíveis, e G6 e G8 deixariam passar os imports só de tipo. Ele também vê `require`, `import()` dinâmico e reexport, e reconhece um pacote pelo subcaminho (`@prisma/client/runtime/...`, `openai/resources/...`).
 
-As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`, `.dependency-cruiser.cjs`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um.
+As ferramentas dos gates ficam no `package.json` da raiz, com lockfile próprio, e a configuração de cada uma cobre `api/` e `web/` juntos (`eslint.config.mjs`, `.dependency-cruiser.cjs`, `knip.json`). Comentários de supressão (`eslint-disable`) não têm efeito: a configuração desliga a leitura deles e acusa cada um.
 
 Para conferir os gates com o kit do enunciado: `bash kit-gates/verificar.sh . "npm run gates"` (exige `git status` limpo).
 

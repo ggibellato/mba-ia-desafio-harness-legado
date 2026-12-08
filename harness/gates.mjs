@@ -5,8 +5,9 @@ import { g1 } from './gates/g1-tipos.mjs'
 import { g2, g5 } from './gates/g2-g5-lint.mjs'
 import { g3 } from './gates/g3-testes.mjs'
 import { g4, g6, g7, g8, g9 } from './gates/g4-g9-dependencias.mjs'
+import { g10 } from './gates/g10-codigo-morto.mjs'
 
-const regras = [g1, g2, g3, g4, g5, g6, g7, g8, g9]
+const regras = [g1, g2, g3, g4, g5, g6, g7, g8, g9, g10]
 
 const pedidas = process.argv.slice(2).map((id) => id.toUpperCase())
 const desconhecidas = pedidas.filter((id) => !regras.some((r) => r.id === id))
